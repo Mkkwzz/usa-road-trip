@@ -1,0 +1,297 @@
+{
+  "Harry Reid International Airport|Nevada": {
+    "lng": -115.1611,
+    "lat": 36.08612,
+    "found": "Harry Reid International Airport, 5757, Wayne Newton Boulevard, Las Vegas, Clark County, Nevada, 89119, United States"
+  },
+  "Flamingo Las Vegas|Nevada": {
+    "lng": -115.17236,
+    "lat": 36.11643,
+    "found": "Flamingo Las Vegas, 3555, South Las Vegas Boulevard, Las Vegas, Clark County, Nevada, 89109, United States"
+  },
+  "Hoover Dam|Nevada": {
+    "lng": -114.76197,
+    "lat": 36.01726,
+    "found": "Hoover Dam, Railroad Tunnel Trail, Clark County, Nevada, 89006, United States"
+  },
+  "Kingman|Arizona": {
+    "lng": -114.0533,
+    "lat": 35.18959,
+    "found": "Kingman, Mohave County, Arizona, United States"
+  },
+  "Mather Point|Arizona": {
+    "lng": -112.10903,
+    "lat": 36.06172,
+    "found": "Mather Point, Rim Trail, Coconino County, Arizona, United States"
+  },
+  "Yavapai Point|Arizona": {
+    "lng": -112.11822,
+    "lat": 36.06665,
+    "found": "Yavapai Point, Coconino County, Arizona, United States"
+  },
+  "Tusayan|Arizona": {
+    "lng": -112.12656,
+    "lat": 35.9736,
+    "found": "Tusayan, Coconino County, Arizona, United States"
+  },
+  "Williams, Coconino County|Arizona": {
+    "lng": -112.18729,
+    "lat": 35.25085,
+    "found": "Williams, Coconino County, Arizona, United States"
+  },
+  "Seligman|Arizona": {
+    "lng": -112.85082,
+    "lat": 35.32543,
+    "found": "Seligman, Yavapai County, Arizona, United States"
+  },
+  "TCL Chinese Theatre|California": {
+    "lng": -118.34095,
+    "lat": 34.10207,
+    "found": "TCL Chinese Theatre, 6925, Hollywood Boulevard, Hollywood, Los Angeles, Los Angeles County, California, 90028, United States"
+  },
+  "Lake Hollywood Park|California": {
+    "lng": -118.32592,
+    "lat": 34.12689,
+    "found": "Lake Hollywood Park, Los Feliz Neighborhood Council District, Los Angeles, Los Angeles County, California, United States"
+  },
+  "Griffith Observatory|California": {
+    "lng": -118.30029,
+    "lat": 34.11822,
+    "found": "Griffith Observatory, 2800, East Observatory Road, Los Feliz Neighborhood Council District, Los Angeles, Los Angeles County, California, 90027, United States"
+  },
+  "Sunset Strip, West Hollywood|California": {
+    "lng": -118.37677,
+    "lat": 34.09386,
+    "found": "Sunset Strip, West Hollywood, Los Angeles County, California, United States"
+  },
+  "Santa Monica Pier|California": {
+    "lng": -118.4974,
+    "lat": 34.0089,
+    "found": "Santa Monica Pier, SM Pier Walkway East, Downtown Santa Monica, Santa Monica, Los Angeles County, California, 90401, United States"
+  },
+  "Santa Monica State Beach|California": {
+    "lng": -118.5062,
+    "lat": 34.0171,
+    "found": "Santa Monica State Beach, Santa Monica, Los Angeles County, California, United States"
+  },
+  "Muscle Beach Venice|California": {
+    "lng": -118.47283,
+    "lat": 33.98532,
+    "found": "Muscle Beach Venice, Ocean Front Walk, Venice Canal Historic District, Venice, Los Angeles, Los Angeles County, California, 90291, United States"
+  },
+  "Beverly Hills City Hall|California": {
+    "lng": -118.39894,
+    "lat": 34.07329,
+    "found": "Beverly Hills City Hall, North Rexford Drive, Beverly Hills, Los Angeles County, California, 90210, United States"
+  },
+  "Rodeo Drive, Beverly Hills|California": {
+    "lng": -118.40135,
+    "lat": 34.06763,
+    "found": "Rodeo Drive, Golden Triange, Beverly Hills, Los Angeles County, California, 90210, United States"
+  },
+  "The Grove, Los Angeles|California": {
+    "lng": -118.35774,
+    "lat": 34.07259,
+    "found": "The Grove, 189, Fairfax, Los Angeles, Los Angeles County, California, 90036, United States"
+  },
+  "Grand Central Market, Los Angeles|California": {
+    "lng": -118.2488,
+    "lat": 34.05073,
+    "found": "Homer Laughlin Building, 315, South Broadway, Gallery Row, Historic Core, Downtown, Los Angeles, Los Angeles County, California, 90013, United States"
+  },
+  "Bakersfield|California": {
+    "lng": -119.01946,
+    "lat": 35.37387,
+    "found": "Bakersfield, Kern County, California, United States"
+  },
+  "Three Rivers, Tulare County|California": {
+    "lng": -118.88034,
+    "lat": 36.4205,
+    "found": "Three Rivers, Tulare County, California, United States"
+  },
+  "Tunnel Log|California": {
+    "lng": -118.76138,
+    "lat": 36.55254,
+    "found": "Tunnel Log, Crescent Meadow Road, Tulare County, California, United States"
+  },
+  "Moro Rock|California": {
+    "lng": -118.76511,
+    "lat": 36.54409,
+    "found": "Moro Rock, Tulare County, California, United States"
+  },
+  "Giant Forest Museum|California": {
+    "lng": -118.7727,
+    "lat": 36.5647,
+    "found": "Giant Forest Museum, Generals Highway, Pinewood, Tulare County, California, United States"
+  },
+  "General Sherman Tree|California": {
+    "lng": -118.75144,
+    "lat": 36.58165,
+    "found": "General Sherman Tree, Sherman Tree Trail, Tulare County, California, 93262, United States"
+  },
+  "Fresno|California": {
+    "lng": -119.78483,
+    "lat": 36.73944,
+    "found": "Fresno, Fresno County, California, United States"
+  },
+  "Oakhurst, Madera County|California": {
+    "lng": -119.65724,
+    "lat": 37.33318,
+    "found": "Oakhurst, Madera County, California, 93644, United States"
+  },
+  "Yosemite Village|California": {
+    "lng": -119.58689,
+    "lat": 37.74818,
+    "found": "Yosemite Village, Mariposa County, California, United States"
+  },
+  "El Portal, Mariposa County|California": {
+    "lng": -119.78407,
+    "lat": 37.67465,
+    "found": "El Portal, Mariposa County, California, 95318, United States"
+  },
+  "Bridalveil Fall|California": {
+    "lng": -119.64677,
+    "lat": 37.71681,
+    "found": "Bridalveil Fall, Mariposa County, California, 95389, United States"
+  },
+  "El Capitan Meadow|California": {
+    "lng": -119.636,
+    "lat": 37.72268,
+    "found": "El Capitan Meadow, Mariposa County, California, United States"
+  },
+  "Lower Yosemite Fall|California": {
+    "lng": -119.59714,
+    "lat": 37.75144,
+    "found": "Lower Yosemite Fall, Yosemite Village, Mariposa County, California, United States"
+  },
+  "Mirror Lake, Yosemite|California": {
+    "lng": -119.55047,
+    "lat": 37.74852,
+    "found": "Visitors at Mirror Lake, Valley Loop Trail, Curry Village, Mariposa County, California, 95389, United States"
+  },
+  "Glacier Point, Mariposa County|California": {
+    "lng": -119.57367,
+    "lat": 37.73067,
+    "found": "Glacier Point, Curry Village, Mariposa County, California, 95389, United States"
+  },
+  "Tenaya Lake|California": {
+    "lng": -119.46147,
+    "lat": 37.83103,
+    "found": "Tenaya Lake, Mariposa County, California, United States"
+  },
+  "Lee Vining|California": {
+    "lng": -119.12327,
+    "lat": 37.95447,
+    "found": "Lee Vining, Mono County, California, United States"
+  },
+  "Bishop, Inyo County|California": {
+    "lng": -118.39524,
+    "lat": 37.36368,
+    "found": "Bishop, Inyo County, California, United States"
+  },
+  "Lone Pine, Inyo County|California": {
+    "lng": -118.07833,
+    "lat": 36.58318,
+    "found": "Lone Pine, Inyo County, California, United States"
+  },
+  "Badwater Basin|California": {
+    "lng": -116.76744,
+    "lat": 36.23026,
+    "found": "Badwater Basin, Inyo County, California, United States"
+  },
+  "Zabriskie Point|California": {
+    "lng": -116.81229,
+    "lat": 36.42005,
+    "found": "Zabriskie Point, Zabriskie Point Trail, Inyo County, California, 92328, United States"
+  },
+  "Pahrump|Nevada": {
+    "lng": -116.02603,
+    "lat": 36.20418,
+    "found": "Pahrump, Nye County, Nevada, United States"
+  },
+  "Mariposa|California": {
+    "lng": -119.90366,
+    "lat": 37.57015,
+    "found": "Mariposa County, California, United States"
+  },
+  "Tehachapi|California": {
+    "lng": -118.44897,
+    "lat": 35.13219,
+    "found": "Tehachapi, Kern County, California, 93561, United States"
+  },
+  "Mojave, Kern County|California": {
+    "lng": -118.19028,
+    "lat": 35.01096,
+    "found": "Mojave, Kern County, California, United States"
+  },
+  "Ridgecrest|California": {
+    "lng": -117.67126,
+    "lat": 35.62476,
+    "found": "Ridgecrest, Kern County, California, 93555, United States"
+  },
+  "Baker, San Bernardino County|California": {
+    "lng": -116.06941,
+    "lat": 35.27546,
+    "found": "Baker, San Bernardino County, California, United States"
+  },
+  "Bellagio Fountains|Nevada": {
+    "lng": -115.17413,
+    "lat": 36.11279,
+    "found": "Fountains of Bellagio, Bellagio Drive, Paradise, Clark County, Nevada, 89158, United States"
+  },
+  "Sphere, Las Vegas|Nevada": {
+    "lng": -115.16207,
+    "lat": 36.12121,
+    "found": "Sphere, 255, Sands Avenue, Las Vegas, Clark County, Nevada, 89109, United States"
+  },
+  "Fremont Street Experience|Nevada": {
+    "lng": -115.14353,
+    "lat": 36.17048,
+    "found": "Fremont Street Experience, Downtown Las Vegas, Las Vegas, Clark County, Nevada, 89101, United States"
+  },
+  "Washington Dulles International Airport|Virginia": {
+    "lng": -77.45348,
+    "lat": 38.95227,
+    "found": "Washington Dulles International Airport, 1, Saarinen Circle, Dulles, Loudoun County, Virginia, 20166, United States"
+  },
+  "6801 Hollywood Boulevard, Los Angeles|California": {
+    "lng": -118.34047,
+    "lat": 34.10269,
+    "found": "Dolby Theatre, 6801, Hollywood Boulevard, Hollywood, Los Angeles, Los Angeles County, California, 90028, United States"
+  },
+  "6300 Hollywood Boulevard, Los Angeles|California": {
+    "lng": -118.32699,
+    "lat": 34.10142,
+    "found": "Katsuya Hollywood, 6300, Hollywood Boulevard, Hollywood, Los Angeles, Los Angeles County, California, 90028, United States"
+  },
+  "Venice Beach, Los Angeles|California": {
+    "lng": -118.46877,
+    "lat": 33.97996,
+    "found": "Venice Beach, Venice, Los Angeles, Los Angeles County, California, United States"
+  },
+  "Tunnel View, Mariposa County|California": {
+    "lng": -119.67689,
+    "lat": 37.71557,
+    "found": "Tunnel View, Wawona Road, Mariposa County, California, United States"
+  },
+  "Furnace Creek, Inyo County|California": {
+    "lng": -116.86284,
+    "lat": 36.43435,
+    "found": "Furnace Creek, Indian Village, Inyo County, California, United States"
+  },
+  "Artist's Palette, Inyo County|California": {
+    "lng": -116.80274,
+    "lat": 36.36351,
+    "found": "Artist's Palette Parking, Artists Palette Road, Inyo County, California, United States"
+  },
+  "Mariposa town, Mariposa County|California": {
+    "lng": -119.96712,
+    "lat": 37.48855,
+    "found": "Mariposa Town Historic District, 9th Street, Mariposa, Mariposa County, California, 95338, United States"
+  },
+  "6333 West 3rd Street, Los Angeles|California": {
+    "lng": -118.36027,
+    "lat": 34.07193,
+    "found": "Farmers Market, 6333, West 3rd Street, Beverly Grove, Fairfax, Los Angeles, Los Angeles County, California, 90036, United States"
+  }
+}
