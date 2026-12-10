@@ -55,7 +55,7 @@ describe('игра', () => {
     const visited = ['mather', 'yavapai', 'hoover'];
     const s = stats({ visitedStops: visited, doneDays: [{ n: 2, miles: 288 }], places: [], journalCount: 0 });
     expect(s.states.sort()).toEqual(['AZ', 'NV']);
-    expect(s.parks).toEqual(['grand-canyon']);
+    expect(s.parks).toEqual(['Grand Canyon']);
     expect(achievements(s, 0, visited).find((a) => a.id === 'first-mile')?.value).toBe(1);
   });
 });

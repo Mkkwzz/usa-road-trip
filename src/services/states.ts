@@ -2,7 +2,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import atlas from 'us-atlas/states-10m.json';
-import { STATE_NAMES, type StateCode } from '../data/trip';
+import { STATE_NAMES } from '../trip/usstates';
 import type { LngLat } from '../lib/geo';
 
 type Props = { name: string };
@@ -29,4 +29,4 @@ export function stateAt(point: LngLat): string | undefined {
   return statesGeo.features.find(contains)?.properties.name;
 }
 
-export const stateNames = (codes: StateCode[]) => codes.map((c) => STATE_NAMES[c]);
+export const stateNames = (codes: string[]) => codes.map((c) => STATE_NAMES[c]).filter(Boolean);

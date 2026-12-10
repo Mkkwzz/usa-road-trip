@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { activeDays, coordsOf, totalMiles } from '../data/route';
-import { ALTERNATIVES, STOPS, TRIP } from '../data/trip';
+import { STOPS } from '../data/trip';
+import { TRIP } from '../trip/demo-data';
+import { current } from '../trip/current';
 import { formatHours } from '../services/routing';
 import { useStore } from '../store';
 import { hasPhotos, photosOf } from '../data/photos';
@@ -71,7 +73,7 @@ export function RouteTab() {
         </ol>
         <div><Credits /></div>
         <h3>Если что-то пойдёт не так</h3>
-        {Object.values(ALTERNATIVES).map((alt) => (
+        {current.alternatives.map((alt) => (
           <label key={alt.flag} className="switch">
             <input type="checkbox" checked={s[alt.flag]} onChange={(e) => {
                 s.set({ [alt.flag]: e.target.checked });

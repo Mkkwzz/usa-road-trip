@@ -1,21 +1,12 @@
 // Дорожная помощь на реальных данных: заправки вдоль дороги, паузы для отдыха, климат и погода.
-import generated from '../data/extras.generated.json';
+import { current } from '../trip/current';
+import type { Climate, Station } from '../trip/model';
 import type { LngLat } from '../lib/geo';
 
-export interface Climate {
-  high: number;
-  low: number;
-  max: number;
-  wetDays: number; // процент дней с дождём
-  years: string;
-}
+export type { Climate, Station };
 
-export type Station = [mile: number, name: string, lng: number, lat: number];
-
-const data = generated as unknown as { climate: Record<string, Climate>; fuel: Record<string, Station[]> };
-
-export const climateOf = (stopId: string): Climate | undefined => data.climate[stopId];
-export const stationsOf = (driveKey: string): Station[] | undefined => data.fuel[driveKey];
+export const climateOf = (stopId: string): Climate | undefined => current.extras.climate[stopId];
+export const stationsOf = (driveKey: string): Station[] | undefined => current.extras.fuel[driveKey];
 
 /** Самый длинный участок без заправки у дороги. Концы дня тоже считаются границами. */
 export function longestGap(stationMiles: number[], total: number) {

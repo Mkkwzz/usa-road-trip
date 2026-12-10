@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { activeDays, coordsOf } from '../data/route';
-import { creditOf, hasPhotos, PHOTO_FACTS, photosOf } from '../data/photos';
+import { creditOf, factOf, hasPhotos, photosOf } from '../data/photos';
 import { STATE_NAMES, STOPS } from '../data/trip';
 import { useJournal, type Entry } from '../journal';
 import { miles } from '../lib/geo';
@@ -32,7 +32,7 @@ export const stopShots = (id: string): Shot[] => photosOf(id).map((p) => ({ url:
 export const contentOf = (id: string): StopContent => ({
   title: STOPS[id].name,
   place: STATE_NAMES[STOPS[id].state],
-  fact: PHOTO_FACTS[id] ?? STOPS[id].note,
+  fact: factOf(id) || STOPS[id].note,
   photos: stopShots(id),
 });
 

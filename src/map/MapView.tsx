@@ -3,7 +3,7 @@ import { AttributionControl, Map as MapLibre, Marker, NavigationControl, ScaleCo
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { activeDays, coordsOf, flightArc, fullLine, type ActiveDay } from '../data/route';
+import { activeDays, coordsOf, fullLine, tripFlights, type ActiveDay } from '../data/route';
 import { STOPS } from '../data/trip';
 import { useJournal } from '../journal';
 import { bounds, formatRanges as ranges, type LngLat } from '../lib/geo';
@@ -89,7 +89,7 @@ export function MapView() {
     instance.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
     // Не ждём загрузки всех тайлов: на медленной сети маршрут и кнопки должны работать сразу.
     instance.once('style.load', () => {
-      (instance.getSource('flight') as GeoJSONSource).setData(collection([line(flightArc)]));
+      (instance.getSource('flight') as GeoJSONSource).setData(collection(tripFlights().map((arc) => line(arc))));
       instance.fitBounds(USA, { padding: viewPadding(), duration: reducedMotion() ? 0 : 2600 });
       // Подпись источников по умолчанию свёрнута, чтобы не закрывать карту на телефоне.
       const credits = container.current?.querySelector('.maplibregl-ctrl-attrib');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activeDays, coordsOf } from '../data/route';
-import { hasPhotos, PHOTO_FACTS, photosOf } from '../data/photos';
+import { factOf, hasPhotos, photosOf } from '../data/photos';
 import { stateAt } from '../services/states';
 import { showStop, skip, startAt, step } from './player';
 import { buildTimeline, dayAt, locate } from './timeline';
@@ -47,7 +47,7 @@ describe('шкала поездки', () => {
 
   it('у каждой фотоостановки есть факт и атрибуция', () => {
     for (const { id } of timeline.stops) {
-      expect(PHOTO_FACTS[id], id).toBeTruthy();
+      expect(factOf(id), id).toBeTruthy();
       for (const p of photosOf(id)) expect(p.author && p.license && p.page).toBeTruthy();
     }
   });

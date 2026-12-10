@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { activeDays, totalMiles } from '../data/route';
-import { BUDGET, CHECKLIST, LINKS, NIGHTS, PACKING, TRIP } from '../data/trip';
+import { BUDGET, CHECKLIST, LINKS, NIGHTS, PACKING, TRIP } from '../trip/demo-data';
 import { useStore } from '../store';
 
 const money = (n: number) => `$${n.toLocaleString('ru', { maximumFractionDigits: 2 })}`;
