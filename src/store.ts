@@ -6,7 +6,8 @@ import { insertIndex } from './lib/insert';
 import type { Category, Place } from './services/places';
 import { road, type RoadResult } from './services/routing';
 
-export type Tab = 'route' | 'explore' | 'progress' | 'journal' | 'plan';
+export type Mode = 'trip' | 'wt' | 'group';
+export type Tab = 'route' | 'explore' | 'progress' | 'journal' | 'plan' | 'wtstart' | 'wtmoney' | 'wtfaq' | 'people' | 'shared' | 'video' | 'split';
 export type MapMode = 'satellite' | 'terrain' | 'streets' | '3d';
 
 /** Что сейчас выбрано на карте. */
@@ -19,6 +20,7 @@ export interface Selection {
 
 interface Saved extends RouteFlags {
   mapMode: MapMode;
+  mode: Mode;
   fog: boolean;
   visitedStops: string[];
   visitedAt: Record<string, string>; // id остановки → дата отметки (ГГГГ-ММ-ДД или пусто)
@@ -80,6 +82,7 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       mapMode: '3d',
+      mode: 'trip',
       fog: true,
       visitedAt: {},
       tiogaClosed: false,
@@ -107,7 +110,7 @@ export const useStore = create<State>()(
       set: (patch) => set(patch),
       selectDay: (n) => set({ selectedDay: n, selection: null, detour: null, results: [] }),
       select: (selection) =>
-        set(selection ? { selection, detour: null, results: [], tab: 'explore', panelOpen: true } : { selection: null, detour: null, results: [] }),
+        set(selection ? { selection, detour: null, results: [], tab: 'explore', mode: 'trip', panelOpen: true } : { selection: null, detour: null, results: [] }),
       toggleStop: (id) => set((s) => markStop(s, id, new Date().toLocaleDateString('sv'))),
       toggleDayDone: (n) => set((s) => ({ doneDays: toggle(s.doneDays, n) })),
       toggleFavorite: (place) => set((s) => ({ favorites: togglePlace(s.favorites, place) })),
@@ -158,6 +161,7 @@ export const useStore = create<State>()(
       migrate: (saved) => withVisitDates(saved) as Saved,
       partialize: (s): Saved => ({
         mapMode: s.mapMode,
+        mode: s.mode,
         fog: s.fog,
         visitedAt: s.visitedAt,
         tiogaClosed: s.tiogaClosed,
