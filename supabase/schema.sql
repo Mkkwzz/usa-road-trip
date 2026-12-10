@@ -140,18 +140,18 @@ alter table public.groups enable row level security;
 alter table public.group_members enable row level security;
 alter table public.photos enable row level security;
 
-drop policy if exists "profiles: свой и друзей по группам" on public.profiles;
-create policy "profiles: свой и друзей по группам" on public.profiles for select to authenticated
+drop policy if exists "profiles: own and groupmates" on public.profiles;
+create policy "profiles: own and groupmates" on public.profiles for select to authenticated
   using (id = (select auth.uid()) or id in (select private.groupmate_ids()));
-drop policy if exists "profiles: создать свой" on public.profiles;
-create policy "profiles: создать свой" on public.profiles for insert to authenticated
+drop policy if exists "profiles: insert own" on public.profiles;
+create policy "profiles: insert own" on public.profiles for insert to authenticated
   with check (id = (select auth.uid()));
-drop policy if exists "profiles: изменить свой" on public.profiles;
-create policy "profiles: изменить свой" on public.profiles for update to authenticated
+drop policy if exists "profiles: update own" on public.profiles;
+create policy "profiles: update own" on public.profiles for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
-drop policy if exists "groups: видят участники" on public.groups;
-create policy "groups: видят участники" on public.groups for select to authenticated
+drop policy if exists "groups: members see" on public.groups;
+create policy "groups: members see" on public.groups for select to authenticated
   using (id in (select private.my_group_ids()));
 -- Столбец code закрыт от прямого чтения: его отдаёт только group_code() владельцу.
 -- Сначала снимаем права на всю таблицу, потом выдаём только безопасные столбцы.
@@ -161,24 +161,24 @@ grant select (id, name, created_by, created_at) on public.groups to authenticate
 -- Гость без входа не должен видеть таблицы вовсе.
 revoke all on public.profiles, public.groups, public.group_members, public.photos from anon;
 
-drop policy if exists "members: видят участники группы" on public.group_members;
-create policy "members: видят участники группы" on public.group_members for select to authenticated
+drop policy if exists "members: group members see" on public.group_members;
+create policy "members: group members see" on public.group_members for select to authenticated
   using (group_id in (select private.my_group_ids()));
-drop policy if exists "members: выйти самому" on public.group_members;
-create policy "members: выйти самому" on public.group_members for delete to authenticated
+drop policy if exists "members: leave self" on public.group_members;
+create policy "members: leave self" on public.group_members for delete to authenticated
   using (user_id = (select auth.uid()));
 
-drop policy if exists "photos: видят участники" on public.photos;
-create policy "photos: видят участники" on public.photos for select to authenticated
+drop policy if exists "photos: members see" on public.photos;
+create policy "photos: members see" on public.photos for select to authenticated
   using (group_id in (select private.my_group_ids()));
-drop policy if exists "photos: добавлять участникам" on public.photos;
-create policy "photos: добавлять участникам" on public.photos for insert to authenticated
+drop policy if exists "photos: members add" on public.photos;
+create policy "photos: members add" on public.photos for insert to authenticated
   with check (author_id = (select auth.uid()) and group_id in (select private.my_group_ids()));
-drop policy if exists "photos: менять свои" on public.photos;
-create policy "photos: менять свои" on public.photos for update to authenticated
+drop policy if exists "photos: update own" on public.photos;
+create policy "photos: update own" on public.photos for update to authenticated
   using (author_id = (select auth.uid())) with check (author_id = (select auth.uid()));
-drop policy if exists "photos: удалять свои" on public.photos;
-create policy "photos: удалять свои" on public.photos for delete to authenticated
+drop policy if exists "photos: delete own" on public.photos;
+create policy "photos: delete own" on public.photos for delete to authenticated
   using (author_id = (select auth.uid()));
 
 -- Хранилище файлов: закрытая корзина, путь вида «группа/автор/файл» ---------------------
@@ -188,17 +188,17 @@ values ('group-media', 'group-media', false, 52428800,
   array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
-drop policy if exists "media: читать участникам группы" on storage.objects;
-create policy "media: читать участникам группы" on storage.objects for select to authenticated
+drop policy if exists "media: group members read" on storage.objects;
+create policy "media: group members read" on storage.objects for select to authenticated
   using (bucket_id = 'group-media'
     and (storage.foldername(name))[1] in (select g::text from private.my_group_ids() g));
 
-drop policy if exists "media: загружать в свою папку группы" on storage.objects;
-create policy "media: загружать в свою папку группы" on storage.objects for insert to authenticated
+drop policy if exists "media: upload to own folder" on storage.objects;
+create policy "media: upload to own folder" on storage.objects for insert to authenticated
   with check (bucket_id = 'group-media'
     and (storage.foldername(name))[1] in (select g::text from private.my_group_ids() g)
     and (storage.foldername(name))[2] = (select auth.uid())::text);
 
-drop policy if exists "media: удалять свои файлы" on storage.objects;
-create policy "media: удалять свои файлы" on storage.objects for delete to authenticated
+drop policy if exists "media: delete own files" on storage.objects;
+create policy "media: delete own files" on storage.objects for delete to authenticated
   using (bucket_id = 'group-media' and (storage.foldername(name))[2] = (select auth.uid())::text);
