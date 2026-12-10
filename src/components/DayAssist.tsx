@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { coordsOf, type ActiveDay } from '../data/route';
 import { STOPS } from '../data/trip';
+import { current } from '../trip/current';
 import { alerts, climateOf, forecast, longestGap, restStops, ROAD_LINKS, stationsOf, type Forecast } from '../services/intel';
 import { formatHours } from '../services/routing';
 import { useStore } from '../store';
@@ -11,7 +12,7 @@ export function DayAssist({ day }: { day: ActiveDay }) {
   const weatherAt = day.nightAt ?? day.stops[day.stops.length - 1];
   // Самая жаркая или высокая точка дня важнее места ночёвки.
   // Прямая дорога тоже идёт мимо Furnace Creek, самой жаркой точки.
-  const special = day.n === 12 ? 'furnace' : day.stops.find((id) => id === 'tenaya' || id === 'sherman' || id === 'mather');
+  const special = current.builtin ? (day.n === 12 ? 'furnace' : day.stops.find((id) => id === 'tenaya' || id === 'sherman' || id === 'mather')) : day.stops.find((id) => climateOf(id));
   const points = [...new Set([special, climateOf(weatherAt) ? weatherAt : undefined].filter(Boolean) as string[])];
   const [live, setLive] = useState<Forecast | null>(null);
   const [warnings, setWarnings] = useState<{ event: string; headline: string }[]>([]);

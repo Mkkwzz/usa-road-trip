@@ -39,7 +39,7 @@ export function ProgressTab() {
       <progress max={1} value={lvl.ratio} aria-label="Прогресс уровня" />
       <dl className="facts">
         <div><dt>Миль</dt><dd>{Math.round(result.miles).toLocaleString('ru')}</dd></div>
-        <div><dt>Штатов</dt><dd>{result.states.length} из 3</dd></div>
+        <div><dt>Штатов</dt><dd>{result.states.length} из {new Set(Object.values(STOPS).map((x) => x.state)).size}</dd></div>
         <div><dt>Городов</dt><dd>{result.cities.length}</dd></div>
         <div><dt>Мест</dt><dd>{result.locations}</dd></div>
       </dl>

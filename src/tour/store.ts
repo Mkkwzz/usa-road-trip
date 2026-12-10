@@ -94,7 +94,7 @@ function build(mode: TourMode): { timeline: Timeline; content: Record<string, St
 
   const isStop =
     mode === 'plan'
-      ? hasPhotos
+      ? (id: string) => hasPhotos(id) || !!factOf(id)
       : (id: string) => visited.has(id) && (hasPhotos(id) || entries.some((e) => e.stopId === id));
   const timeline = buildTimeline(days, { coordsOf, isStop, stateAt });
 

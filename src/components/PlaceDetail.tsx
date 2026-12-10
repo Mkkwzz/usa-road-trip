@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { activeDays, addressOf, fullLine } from '../data/route';
 import { STOPS } from '../data/trip';
+import { current } from '../trip/current';
 import { formatCoords, formatMiles, nearestOnLine } from '../lib/geo';
 import { CATEGORIES } from '../services/places';
 import { formatHours, road } from '../services/routing';
@@ -8,7 +9,7 @@ import { stateAt } from '../services/states';
 import { wikiSummary, type WikiInfo } from '../services/wiki';
 import { useStore, type Selection } from '../store';
 
-const PASS_PARKS = ['grand-canyon', 'sequoia', 'yosemite'];
+const PASS_PARKS = ['Grand Canyon', 'Sequoia', 'Yosemite'];
 
 export function PlaceDetail({ selection }: { selection: Selection }) {
   const s = useStore();
@@ -55,6 +56,7 @@ export function PlaceDetail({ selection }: { selection: Selection }) {
   const favorite = place && s.favorites.some((p) => p.id === place.id);
   const fee = place?.fee ?? (stop?.park && PASS_PARKS.includes(stop.park)
     ? 'Въезд платный. По вашему плану: пропуск для нерезидентов $250 на машину, проверьте перед поездкой.'
+    : stop?.park && !current.builtin ? 'Во многих национальных парках платный въезд. Цену и пропуск проверьте на сайте парка (nps.gov).'
     : undefined);
   const website = place?.website && /^https?:\/\//.test(place.website) ? place.website : undefined;
   const state = useMemo(() => stateAt(coords), [coords[0], coords[1]]);

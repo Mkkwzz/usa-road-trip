@@ -44,3 +44,19 @@ describe('смена поездки', () => {
     expect(activeDays({ tiogaClosed: true, skipDeathValley: true }).map((d) => d.key)).toEqual(DEMO_TRIP.days.map((d) => d.key));
   });
 });
+
+describe('миграция сохранённого состояния', () => {
+  it('прежние пользователи остаются на примере и не теряют отметки', async () => {
+    const { migrateSaved } = await import('../store');
+    const old = migrateSaved({ visitedStops: ['mather'], doneDays: [2] }, 1) as { tripId: string; visitedStops: string[]; byTrip: object };
+    expect(old.tripId).toBe('demo');
+    expect(old.visitedStops).toEqual(['mather']);
+    expect(old.byTrip).toEqual({});
+  });
+
+  it('уже обновлённое состояние не трогаем, а у нового посетителя поездки нет', async () => {
+    const { migrateSaved, useStore } = await import('../store');
+    expect((migrateSaved({ visitedStops: [], tripId: null }, 2) as { tripId: unknown }).tripId).toBeNull();
+    expect(useStore.getState().tripId).toBeNull();
+  });
+});

@@ -447,3 +447,21 @@ fieldset .check-inline { display: inline-flex; margin-right: 12px; }
 .invite strong { font-family: var(--display); font-size: 1.4rem; letter-spacing: 0.1em; }
 .video-tile { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--asphalt-2); border-radius: 4px; color: var(--paint); text-decoration: none; }
 .video-tile span { font-size: 0.7rem; color: var(--muted); }
+
+.trip-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: calc(100% - 16px); margin: 6px 8px 0; text-align: left; font-family: var(--display); font-weight: 750; background: var(--asphalt-2); }
+.trip-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trip-bar small { flex: none; color: var(--highway); }
+.trip-list li { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.trip-list .active-trip strong::after { content: ' · открыта'; color: var(--park); font-weight: 400; }
+.trip-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+.marker.draft { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--asphalt); border: 3px solid var(--paint); font-family: var(--display); font-weight: 850; font-size: 13px; cursor: default; }
+.draft-stops li, .draft-days li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+.draft-days li { display: grid; gap: 2px; }
+.draft-days li.long small { color: var(--alert); }
+.draft-stops .num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--asphalt); font-family: var(--display); font-weight: 850; font-size: 0.8rem; }
+.draft-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.draft-main details { margin: 4px 0 0; }
+.draft-main details label { display: grid; gap: 2px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+.draft-buttons { display: flex; gap: 4px; flex: none; }
+.draft-buttons button { padding: 3px 9px; }

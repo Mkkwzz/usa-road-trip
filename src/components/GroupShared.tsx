@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { hasPhotos } from '../data/photos';
 import { STOPS } from '../data/trip';
 import { groupConfigured } from '../group/config';
 import { useGroup } from '../group/store';
@@ -14,7 +13,7 @@ export function GroupShared() {
   const [author, setAuthor] = useState('');
 
   const names = useMemo(() => new Map(g.members.map((m) => [m.user_id, m.name])), [g.members]);
-  const stops = useMemo(() => Object.values(STOPS).filter((s) => hasPhotos(s.id)).sort((a, b) => a.name.localeCompare(b.name)), []);
+  const stops = useMemo(() => Object.values(STOPS).sort((a, b) => a.name.localeCompare(b.name)), []);
   const shown = g.photos.filter((p) => !author || p.author_id === author);
   const images = shown.filter((p) => p.kind === 'photo' && p.url).map((p) => ({ url: p.url!, credit: `Фото: ${names.get(p.author_id) ?? 'участник'}` }));
 

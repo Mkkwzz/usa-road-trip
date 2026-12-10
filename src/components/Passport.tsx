@@ -44,12 +44,12 @@ export function Passport() {
   const entries = useJournal((s) => s.entries);
   const [open, setOpen] = useState<string | null>(null);
 
-  const states = useMemo(() => (Object.keys(STATE_NAMES) as StateCode[]).map((code) => ({ code, path: outline(STATE_NAMES[code]) })), []);
+  const states = useMemo(() => [...new Set(Object.values(STOPS).map((s) => s.state))].filter((code) => STATE_NAMES[code]).sort().map((code) => ({ code, path: outline(STATE_NAMES[code]) })), []);
   const stamps: Stamp[] = [
-    ...states.map(({ code, path }) => ({ key: code, kind: 'state' as const, name: STATE_NAMES[code], path, stops: visited.filter((id) => STOPS[id].state === code) })),
-    ...PARKS.map((p) => ({ key: p.id, kind: 'park' as const, name: p.name, stops: visited.filter((id) => STOPS[id].park === p.id) })),
+    ...states.map(({ code, path }) => ({ key: code, kind: 'state' as const, name: STATE_NAMES[code], path, stops: visited.filter((id) => STOPS[id]?.state === code) })),
+    ...PARKS.map((p) => ({ key: p.id, kind: 'park' as const, name: p.name, stops: visited.filter((id) => STOPS[id]?.park === p.id) })),
     ...Object.keys(STOPS)
-      .filter((id) => hasPhotos(id) && STOPS[id].kind !== 'city')
+      .filter((id) => STOPS[id].kind !== 'city' && STOPS[id].kind !== 'airport' && STOPS[id].park !== STOPS[id].name)
       .map((id) => ({ key: `sight-${id}`, kind: 'sight' as const, name: STOPS[id].name, stops: visited.includes(id) ? [id] : [] })),
   ];
   const earned = stamps.filter((x) => x.stops.length).length;

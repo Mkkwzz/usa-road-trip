@@ -67,7 +67,7 @@ function Hud() {
   return (
     <>
       <div className="tour-head">
-        <strong>{mode === 'replay' ? 'My Journey Replay' : `День ${day}. ${DAYS[day - 1].title}`}</strong>
+        <strong>{mode === 'replay' ? 'My Journey Replay' : `День ${day}. ${DAYS[day - 1]?.title ?? ''}`}</strong>
         <span>
           {mode === 'replay' && `День ${day}, `}
           {state}, {Math.round(mile).toLocaleString('ru')} из {Math.round(timeline.total).toLocaleString('ru')} миль

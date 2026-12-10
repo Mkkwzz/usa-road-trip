@@ -11,14 +11,20 @@ export interface Entry {
   placeName?: string;
   coords?: LngLat;
   stopId?: string; // остановка маршрута, если запись сделана из её карточки
+  tripId?: string; // поездка записи; у старых записей нет, они относятся к примеру
   photos: Blob[];
 }
 
 const db = createStore('road-trip-journal', 'entries');
 const byDate = (a: Entry, b: Entry) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
 
+const forTrip = (all: Entry[], id: string) => all.filter((e) => (e.tripId ?? 'demo') === id);
+
 interface JournalState {
-  entries: Entry[];
+  all: Entry[];
+  entries: Entry[]; // записи текущей поездки
+  tripId: string;
+  setTrip: (id: string | null) => void;
   error: string | null;
   load: () => Promise<void>;
   save: (entry: Entry) => Promise<boolean>;
@@ -26,20 +32,26 @@ interface JournalState {
 }
 
 export const useJournal = create<JournalState>()((set_, get) => ({
+  all: [],
   entries: [],
+  tripId: 'demo',
+  setTrip: (id) => set_((s) => ({ tripId: id ?? 'demo', entries: forTrip(s.all, id ?? 'demo') })),
   error: null,
   load: async () => {
     try {
       const all = await entries<string, Entry>(db);
-      set_({ entries: all.map(([, v]) => v).sort(byDate) });
+      const list = all.map(([, v]) => v).sort(byDate);
+      set_({ all: list, entries: forTrip(list, get().tripId) });
     } catch {
       set_({ error: 'Браузер не даёт открыть хранилище дневника. В приватном окне записи не сохраняются.' });
     }
   },
   save: async (entry) => {
     try {
-      await set(entry.id, entry, db);
-      set_({ entries: [...get().entries.filter((e) => e.id !== entry.id), entry].sort(byDate), error: null });
+      const stored = { ...entry, tripId: entry.tripId ?? get().tripId };
+      await set(stored.id, stored, db);
+      const list = [...get().all.filter((e) => e.id !== stored.id), stored].sort(byDate);
+      set_({ all: list, entries: forTrip(list, get().tripId), error: null });
       return true;
     } catch {
       set_({ error: 'Запись не сохранилась: возможно, в браузере кончилось место.' });
@@ -48,7 +60,8 @@ export const useJournal = create<JournalState>()((set_, get) => ({
   },
   remove: async (id) => {
     await del(id, db);
-    set_({ entries: get().entries.filter((e) => e.id !== id) });
+    const list = get().all.filter((e) => e.id !== id);
+    set_({ all: list, entries: forTrip(list, get().tripId) });
   },
 }));
 

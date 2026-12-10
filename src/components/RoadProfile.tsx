@@ -3,6 +3,8 @@ import { activeDays } from '../data/route';
 import { cumulative, type LngLat } from '../lib/geo';
 import { useCursor, useStore } from '../store';
 
+const sample = <T,>(list: T[], n: number): T[] => (list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.round((i * (list.length - 1)) / (n - 1))]));
+
 const W = 1000;
 const H = 70;
 
@@ -20,27 +22,30 @@ export function RoadProfile() {
     const samples: { mile: number; height: number; day: number; at: LngLat }[] = [];
     let offset = 0;
     const segments = days.map((day) => {
-      const points = day.drive.profile.map(([lng, lat]) => [lng, lat] as LngLat);
+      // Без данных о высотах рисуем ровную полосу по линии дороги: шкала дней остаётся рабочей.
+      const profile = day.drive.profile.length ? day.drive.profile : sample(day.drive.line, 12).map(([lng, lat]) => [lng, lat, 0] as [number, number, number]);
+      const points = profile.map(([lng, lat]) => [lng, lat] as LngLat);
       const dist = cumulative(points);
       const length = dist[dist.length - 1];
       // Длину по выборке растягиваем до реального пробега дня.
       const k = day.drive.miles / (length || 1);
-      const own = day.drive.profile.map(([lng, lat, h], i) => ({ mile: offset + dist[i] * k, height: h, day: day.n, at: [lng, lat] as LngLat }));
+      const own = profile.map(([lng, lat, h], i) => ({ mile: offset + dist[i] * k, height: h, day: day.n, at: [lng, lat] as LngLat }));
       samples.push(...own);
       const start = offset;
       offset += day.drive.miles;
       return { day: day.n, start, end: offset, own };
     });
     const total = offset;
-    const min = Math.min(...samples.map((s) => s.height));
-    const max = Math.max(...samples.map((s) => s.height));
+    const hasHeights = days.some((d) => d.drive.profile.length > 0);
+    const min = hasHeights ? Math.min(...samples.map((s) => s.height)) : 0;
+    const max = hasHeights ? Math.max(...samples.map((s) => s.height)) : 1;
     const x = (mile: number) => (mile / total) * W;
-    const y = (h: number) => H - 4 - ((h - min) / (max - min)) * (H - 10);
+    const y = (h: number) => H - 4 - ((h - min) / (max - min || 1)) * (H - 10);
     const paths = segments.map((s) => ({
       ...s,
       area: `M${x(s.start)},${H} ${s.own.map((p) => `L${x(p.mile).toFixed(1)},${y(p.height).toFixed(1)}`).join(' ')} L${x(s.end)},${H}Z`,
     }));
-    return { samples, paths, total, min, max, x };
+    return { samples, paths, total, min, max, x, hasHeights };
   }, [tiogaClosed, skipDeathValley]);
 
   const sampleAt = (event: MouseEvent<SVGSVGElement>) => {
@@ -59,7 +64,7 @@ export function RoadProfile() {
             {hover?.text ??
               (shown
                 ? `День ${shown.day}: ${Math.round(shown.end - shown.start)} миль`
-                : `${Math.round(model.total).toLocaleString('ru')} миль по дорогам, от ${model.min} до ${model.max.toLocaleString('ru')} м`)}
+                : `${Math.round(model.total).toLocaleString('ru')} миль по дорогам${model.hasHeights ? `, от ${model.min} до ${model.max.toLocaleString('ru')} м` : ', высоты недоступны'}`)}
           </span>
         </div>
         <svg

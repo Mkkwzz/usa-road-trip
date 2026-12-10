@@ -7,7 +7,7 @@ import { formatHours } from '../services/routing';
 import { useStore } from '../store';
 import { hasPhotos, photosOf } from '../data/photos';
 import { useJournal } from '../journal';
-import { cumulative, milesText } from '../lib/geo';
+import { cumulative, milesText, plural } from '../lib/geo';
 import { locate } from '../tour/timeline';
 import { Credits } from './Credits';
 import { DayAssist } from './DayAssist';
@@ -37,14 +37,22 @@ export function RouteTab() {
   if (!day) {
     return (
       <>
-        <h2>14 дней по американскому Западу</h2>
+        <h2>{current.name}</h2>
         <p className="lead">
-          Со 2 по 15 сентября 2027, четыре человека, одна машина, старт и финиш в Las Vegas.
+          {current.builtin
+            ? 'Со 2 по 15 сентября 2027, четыре человека, одна машина, старт и финиш в Las Vegas.'
+            : `${dateFormat.format(new Date(`${days[0].date}T12:00:00Z`))}, ${plural(days.length, 'день', 'дня', 'дней')}, ${plural(current.people, 'человек', 'человека', 'человек')}.`}
         </p>
         <dl className="facts">
           <div><dt>По дорогам</dt><dd>{milesText(totalMiles(days))}</dd></div>
-          <div><dt>В плане</dt><dd>{TRIP.planMiles.toLocaleString('ru')} миль</dd></div>
-          <div><dt>Бюджет на человека</dt><dd>${TRIP.budgetPerPerson.toLocaleString('ru')}</dd></div>
+          {current.builtin ? (
+            <>
+              <div><dt>В плане</dt><dd>{TRIP.planMiles.toLocaleString('ru')} миль</dd></div>
+              <div><dt>Бюджет на человека</dt><dd>${TRIP.budgetPerPerson.toLocaleString('ru')}</dd></div>
+            </>
+          ) : (
+            <div><dt>Остановок</dt><dd>{Object.keys(current.stops).length}</dd></div>
+          )}
         </dl>
         <ol className="days">
           {days.map((d) => {
@@ -57,7 +65,7 @@ export function RouteTab() {
                   <span className="day-name">
                     {d.title}
                     <small>{dateFormat.format(new Date(d.date))}, {formatHours(d.drive.hours)} за рулём</small>
-                    <small>{STOPS[d.stops[0]].name} → {d.n === 14 ? 'Harry Reid Airport' : (d.night ?? STOPS[d.stops[d.stops.length - 1]].name)}</small>
+                    <small>{STOPS[d.stops[0]].name} → {d.night ?? STOPS[d.stops[d.stops.length - 1]].name}</small>
                     {written > 0 && <small>записей в дневнике: {written}</small>}
                   </span>
                   <span className="day-miles">{d.drive.miles} mi</span>

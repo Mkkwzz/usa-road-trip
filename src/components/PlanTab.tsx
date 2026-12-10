@@ -2,10 +2,16 @@ import { useMemo } from 'react';
 import { activeDays, totalMiles } from '../data/route';
 import { BUDGET, CHECKLIST, LINKS, NIGHTS, PACKING, TRIP } from '../trip/demo-data';
 import { useStore } from '../store';
+import { current } from '../trip/current';
+import { PlanCustom } from './PlanCustom';
 
 const money = (n: number) => `$${n.toLocaleString('ru', { maximumFractionDigits: 2 })}`;
 
 export function PlanTab() {
+  return current.builtin ? <DemoPlan /> : <PlanCustom />;
+}
+
+function DemoPlan() {
   const s = useStore();
   const road = useMemo(
     () => totalMiles(activeDays({ tiogaClosed: s.tiogaClosed, skipDeathValley: s.skipDeathValley })),

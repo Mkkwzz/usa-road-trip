@@ -11,7 +11,10 @@ import { MapView } from './map/MapView';
 import { SplitTab } from './components/SplitTab';
 import { WtFaq } from './components/WtFaq';
 import { WtMoney } from './components/WtMoney';
+import { TripsTab } from './components/TripsTab';
+import { Welcome } from './components/Welcome';
 import { WtStart } from './components/WtStart';
+import { current, hasTrip, useTripRev } from './trip/current';
 import { useStore, type MapMode, type Mode, type Tab } from './store';
 import { Cinema } from './tour/Cinema';
 import { Lightbox } from './tour/Lightbox';
@@ -20,13 +23,18 @@ import { useTour } from './tour/store';
 // Тяжёлые разделы (видео, группы) подгружаются только при открытии.
 const VideoTab = lazy(() => import('./components/VideoTab').then((m) => ({ default: m.VideoTab })));
 const GroupPeople = lazy(() => import('./components/GroupPeople').then((m) => ({ default: m.GroupPeople })));
+const TripBuilder = lazy(() => import('./components/TripBuilder').then((m) => ({ default: m.TripBuilder })));
 const GroupShared = lazy(() => import('./components/GroupShared').then((m) => ({ default: m.GroupShared })));
 
 const VIEWS: Record<Tab, React.ComponentType> = {
   route: RouteTab, explore: ExploreTab, progress: ProgressTab, journal: JournalTab, plan: PlanTab,
   wtstart: WtStart, wtmoney: WtMoney, wtfaq: WtFaq, split: SplitTab,
   people: GroupPeople, shared: GroupShared, video: VideoTab,
+  trips: TripsTab, builder: TripBuilder,
 };
+
+// Вкладки, которых нет в строке вкладок, но которые принадлежат разделу.
+const HIDDEN: Tab[] = ['trips', 'builder'];
 
 const SECTIONS: { id: Mode; label: string; tabs: { id: Tab; label: string }[] }[] = [
   { id: 'trip', label: 'Поездка', tabs: [{ id: 'route', label: 'Маршрут' }, { id: 'explore', label: 'Места' }, { id: 'progress', label: 'Паспорт' }, { id: 'journal', label: 'Дневник' }, { id: 'plan', label: 'План' }] },
@@ -34,7 +42,10 @@ const SECTIONS: { id: Mode; label: string; tabs: { id: Tab; label: string }[] }[
   { id: 'group', label: 'Друзья', tabs: [{ id: 'people', label: 'Друзья' }, { id: 'shared', label: 'Фото' }, { id: 'video', label: 'Ролик' }, { id: 'split', label: 'Траты' }] },
 ];
 
-const sectionOf = (tab: Tab) => SECTIONS.find((s) => s.tabs.some((t) => t.id === tab))!;
+const sectionOf = (tab: Tab) => SECTIONS.find((s) => s.tabs.some((t) => t.id === tab) || (s.id === 'trip' && HIDDEN.includes(tab)))!;
+
+/** Вкладки, которым нужна выбранная поездка. */
+const NEEDS_TRIP: Tab[] = ['route', 'explore', 'progress', 'journal', 'plan'];
 
 const MODES: { id: MapMode; label: string }[] = [
   { id: 'satellite', label: 'Satellite' },
@@ -55,7 +66,9 @@ export function App() {
   const { set, rebuildDay } = useStore.getState();
   const body = useRef<HTMLDivElement>(null);
   const section = sectionOf(tab);
-  const View = VIEWS[tab];
+  const rev = useTripRev((s) => s.rev);
+  const trip = hasTrip();
+  const View = NEEDS_TRIP.includes(tab) && !trip ? Welcome : VIEWS[tab];
 
   useEffect(() => {
     void useJournal.getState().load();
@@ -76,7 +89,7 @@ export function App() {
     <main className={['app', panelOpen && 'panel-open', touring && 'touring', touring && !panels && 'cinema'].filter(Boolean).join(' ')}>
       <MapView />
       <header>
-        <h1>West Coast Road Trip <span>2027</span></h1>
+        <h1>USA <span>Road Trip</span></h1>
         <Search />
       </header>
       <div className="modes" role="group" aria-label="Режим карты">
@@ -90,6 +103,12 @@ export function App() {
             <button type="button" key={s.id} aria-pressed={section.id === s.id} onClick={() => set({ mode: s.id, tab: s.tabs.some((t) => t.id === tab) ? tab : s.tabs[0].id, panelOpen: true })}>{s.label}</button>
           ))}
         </div>
+        {section.id === 'trip' && (
+          <button type="button" className="trip-bar" onClick={() => set({ tab: 'trips', panelOpen: true })}>
+            <span>{trip ? current.name : 'Выбрать поездку'}</span>
+            <small>Мои поездки</small>
+          </button>
+        )}
         <nav aria-label="Вкладки раздела">
           {section.tabs.map((t) => (
             <button type="button" key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => set({ tab: t.id, panelOpen: true })}>{t.label}</button>
@@ -98,14 +117,14 @@ export function App() {
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
           </button>
         </nav>
-        <div className="panel-body" ref={body} key={tab} hidden={!panelOpen}>
+        <div className="panel-body" ref={body} key={`${tab}:${rev}`} hidden={!panelOpen}>
           <Suspense fallback={<p className="hint">Загружаю…</p>}>
             <View />
           </Suspense>
         </div>
       </aside>
-      <RoadProfile />
-      {!touring && (
+      {trip && current.days.length > 0 && <RoadProfile key={rev} />}
+      {!touring && trip && current.days.length > 0 && (
         <button type="button" className="drive-cta" lang="en" onClick={() => useTour.getState().start('plan', useStore.getState().selectedDay ?? undefined)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           DRIVE MY ROUTE

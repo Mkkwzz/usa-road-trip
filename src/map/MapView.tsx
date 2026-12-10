@@ -6,9 +6,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeDays, coordsOf, fullLine, tripFlights, type ActiveDay } from '../data/route';
 import { STOPS } from '../data/trip';
 import { useJournal } from '../journal';
-import { bounds, formatRanges as ranges, type LngLat } from '../lib/geo';
+import { bounds, formatRanges as ranges, plural, type LngLat } from '../lib/geo';
 import { stateNames } from '../services/states';
 import { useTour } from '../tour/store';
+import { current, useTripRev } from '../trip/current';
+import { useDraft } from '../trip/draft';
 import { useDirector } from '../tour/useDirector';
 import { useCursor, useStore } from '../store';
 import { BASE_LAYERS, DASHES, mapStyle } from './style';
@@ -53,7 +55,8 @@ export function MapView() {
   const [failed, setFailed] = useState(false);
 
   const flags = { tiogaClosed: useStore((s) => s.tiogaClosed), skipDeathValley: useStore((s) => s.skipDeathValley) };
-  const days = useMemo(() => activeDays(flags), [flags.tiogaClosed, flags.skipDeathValley]);
+  const rev = useTripRev((s) => s.rev);
+  const days = useMemo(() => activeDays(flags), [flags.tiogaClosed, flags.skipDeathValley, rev]);
   const mapMode = useStore((s) => s.mapMode);
   const selectedDay = useStore((s) => s.selectedDay);
   const selection = useStore((s) => s.selection);
@@ -65,6 +68,9 @@ export function MapView() {
   const visitedStops = useStore((s) => s.visitedStops);
   const doneDays = useStore((s) => s.doneDays);
   const touring = useTour((s) => s.active);
+  const building = useStore((s) => s.tab === 'builder');
+  const draftStops = useDraft((s) => s.stops);
+  const draftRound = useDraft((s) => s.roundTrip);
   const fog = useStore((s) => s.fog);
   const panelOpen = useStore((s) => s.panelOpen);
   const entries = useJournal((s) => s.entries);
@@ -89,8 +95,7 @@ export function MapView() {
     instance.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
     // Не ждём загрузки всех тайлов: на медленной сети маршрут и кнопки должны работать сразу.
     instance.once('style.load', () => {
-      (instance.getSource('flight') as GeoJSONSource).setData(collection(tripFlights().map((arc) => line(arc))));
-      instance.fitBounds(USA, { padding: viewPadding(), duration: reducedMotion() ? 0 : 2600 });
+
       // Подпись источников по умолчанию свёрнута, чтобы не закрывать карту на телефоне.
       const credits = container.current?.querySelector('.maplibregl-ctrl-attrib');
       credits?.classList.remove('maplibregl-compact-show');
@@ -100,6 +105,11 @@ export function MapView() {
     instance.on('zoomend', () => setZoom(Math.round(instance.getZoom() * 2) / 2));
     instance.on('click', (e) => {
       // Во время воспроизведения клик по карте только ставит на паузу.
+      const draft = useDraft.getState();
+      if (draft.picking) {
+        void draft.addAt([e.lngLat.lng, e.lngLat.lat]);
+        return;
+      }
       const tour = useTour.getState();
       if (tour.active && !tour.panels) return;
       useStore.getState().select({ coords: [e.lngLat.lng, e.lngLat.lat] });
@@ -146,7 +156,7 @@ export function MapView() {
   // Туман: открыты только штаты с подтверждёнными отметками.
   useEffect(() => {
     if (!map) return;
-    const names = stateNames([...new Set(visitedStops.map((id) => STOPS[id].state))]);
+    const names = stateNames([...new Set(visitedStops.map((id) => STOPS[id]?.state).filter(Boolean))]);
     map.setFilter('states-visited', ['in', ['get', 'name'], ['literal', names]]);
     map.setFilter('states-edge', ['in', ['get', 'name'], ['literal', names]]);
     map.setFilter('states-fog', ['!', ['in', ['get', 'name'], ['literal', names]]]);
@@ -174,6 +184,13 @@ export function MapView() {
     if (touring) return;
     const { select, selectDay } = useStore.getState();
     const markers: Marker[] = [];
+    if (building) {
+      draftStops.forEach((s, i) => {
+        const el = markerElement('draft', String(i + 1), s.name, () => {});
+        markers.push(new Marker({ element: el }).setLngLat(s.coords).addTo(map));
+      });
+      return () => markers.forEach((m) => m.remove());
+    }
     const add = (el: HTMLElement, at: LngLat, anchor: 'center' | 'bottom' = 'center') =>
       markers.push(new Marker({ element: el, anchor }).setLngLat(at).addTo(map));
     const stopMarker = (id: string, label: boolean) => {
@@ -190,9 +207,11 @@ export function MapView() {
     const day: ActiveDay | undefined = days.find((d) => d.n === selectedDay);
     if (day) {
       for (const id of new Set(day.stops)) stopMarker(id, true);
+    } else if (!days.length) {
+      // Поездки нет: на карте только США.
     } else if (far) {
       // Издалека щиты слипаются, поэтому показываем один на весь маршрут.
-      add(markerElement('shield', `${days.length} дней`, 'Показать весь маршрут', () => showRoute.current()), coordsOf('strip'), 'bottom');
+      add(markerElement('shield', plural(days.length, 'день', 'дня', 'дней'), 'Показать весь маршрут', () => showRoute.current()), coordsOf(days[0].stops[0]), 'bottom');
     } else if (wide) {
       for (const id of new Set(days.flatMap((d) => d.stops))) stopMarker(id, zoom >= 9.5);
     } else {
@@ -216,7 +235,7 @@ export function MapView() {
     }
     if (selection && !selection.stopId) add(markerElement('pin', '', selection.name ?? 'Выбранная точка', () => {}), selection.coords, 'bottom');
     return () => markers.forEach((m) => m.remove());
-  }, [map, days, selectedDay, selection, results, favorites, added, entries, visitedStops, touring, far, wide, zoom >= 9.5]);
+  }, [map, days, selectedDay, selection, results, favorites, added, entries, visitedStops, touring, building, draftStops, far, wide, zoom >= 9.5]);
 
   // Положение на профиле высот: один маркер, который только перемещается.
   useEffect(() => {
@@ -259,6 +278,33 @@ export function MapView() {
     map.setPadding(NO_PADDING);
     map.fitBounds(bounds(detour.line), { padding: viewPadding(), maxZoom: 13, duration: 1400 });
   }, [map, detour, panelOpen]);
+
+  // Пока открыт конструктор, показываем ломаную между остановками и подгоняем карту.
+  useEffect(() => {
+    if (!map) return;
+    const pts = draftStops.map((s) => s.coords);
+    if (draftRound && pts.length > 1) pts.push(pts[0]);
+    (map.getSource('detour') as GeoJSONSource).setData(collection(building && pts.length > 1 ? [line(pts)] : []));
+    if (building && pts.length > 0) {
+      map.setPadding({ top: 0, left: 0, right: 0, bottom: 0 });
+      if (pts.length === 1) map.flyTo({ center: pts[0], zoom: Math.max(map.getZoom(), 7), padding: viewPadding(), duration: 1200 });
+      else map.fitBounds(bounds(pts), { padding: viewPadding(), maxZoom: 9, duration: 1200 });
+    }
+  }, [map, building, draftStops.length, draftRound]);
+
+  // Поездку сменили или сохранили: перелёты и камера.
+  const fitted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!map) return;
+    (map.getSource('flight') as GeoJSONSource).setData(collection(tripFlights().map((arc) => line(arc))));
+    const shape = `${current.id}:${days.map((d) => d.drive.miles).join(',')}`;
+    const sameTrip = fitted.current === shape;
+    fitted.current = shape;
+    if (sameTrip) return;
+    const route = fullLine(days);
+    map.setPadding({ top: 0, left: 0, right: 0, bottom: 0 });
+    map.fitBounds(route.length > 1 ? bounds(route) : USA, { padding: viewPadding(), pitch: 0, bearing: 0, duration: reducedMotion() ? 0 : 2400 });
+  }, [map, rev]);
 
   useDirector(map);
 

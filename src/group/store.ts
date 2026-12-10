@@ -3,6 +3,7 @@ import exifr from 'exifr';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { shrinkPhoto } from '../journal';
+import { STOPS } from '../trip/current';
 import { SUPABASE_KEY, SUPABASE_URL, groupConfigured } from './config';
 
 export interface GroupInfo {
@@ -218,6 +219,7 @@ export const useGroup = create<GroupState>()((set, get) => {
           const exif = isVideo ? null : await exifr.parse(file, ['DateTimeOriginal', 'latitude', 'longitude']).catch(() => null);
           const blob = isVideo ? file : await shrinkPhoto(file);
           const ext = isVideo ? (file.name.split('.').pop() ?? 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
+          const stop = options.stopId ? STOPS[options.stopId] : undefined;
           const path = `${activeId}/${user.id}/${crypto.randomUUID()}.${ext}`;
           const up = await db.storage.from('group-media').upload(path, blob, { contentType: isVideo ? file.type : 'image/jpeg', upsert: false });
           if (up.error) throw up.error;
@@ -228,8 +230,9 @@ export const useGroup = create<GroupState>()((set, get) => {
             kind: isVideo ? 'video' : 'photo',
             storage_path: path,
             taken_at: takenAt,
-            lat: Number.isFinite(exif?.latitude) ? exif.latitude : null,
-            lng: Number.isFinite(exif?.longitude) ? exif.longitude : null,
+            // Если на фото нет геометки, берём точку выбранной остановки: у друзей поездки могут отличаться.
+            lat: Number.isFinite(exif?.latitude) ? exif.latitude : (stop?.coords[1] ?? null),
+            lng: Number.isFinite(exif?.longitude) ? exif.longitude : (stop?.coords[0] ?? null),
             stop_id: options.stopId || null,
             consent: options.consent,
           });

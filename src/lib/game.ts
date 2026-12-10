@@ -1,5 +1,6 @@
 // Прогресс путешествия: считается из отметок пользователя, ничего не хранит.
 import { PARKS, STOPS, type ParkId, type StateCode } from '../data/trip';
+import { current } from '../trip/current';
 
 export interface PlaceVisit {
   kind: string;
@@ -71,18 +72,22 @@ export function achievements(s: Stats, journalCount: number, visited: string[]):
   const a = (id: string, title: string, goal: string, value: number, target: number): Achievement => ({
     id, title, goal, value: Math.min(value, target), target,
   });
+  const totalStops = Object.keys(STOPS).length;
+  const cityStops = Object.values(STOPS).filter((x) => x.kind === 'city').length;
   return [
     a('first-mile', 'First Mile', 'Проехать первую милю', Math.floor(s.miles), 1),
     a('state-explorer', 'State Explorer', 'Побывать в первом штате', s.states.length, 1),
-    a('three-states', 'Three States', 'Невада, Аризона и Калифорния', s.states.length, 3),
+    a('three-states', 'Three States', 'Побывать в трёх штатах', s.states.length, 3),
     a('park-hunter', 'National Park Hunter', 'Первый национальный парк', s.parks.length, 1),
-    a('park-collector', 'Park Collector', 'Все четыре парка маршрута', s.parks.length, 4),
+    ...(PARKS.length >= 2 ? [a('park-collector', 'Park Collector', `Все парки маршрута (${PARKS.length})`, s.parks.length, PARKS.length)] : []),
     a('road-warrior', 'Road Warrior', 'Проехать 1 000 миль', Math.floor(s.miles), 1000),
     a('sunset-hunter', 'Sunset Hunter', 'Три красивые точки для заката', s.sunsets, 3),
-    a('route-66', 'Route 66', 'Seligman, Kingman и Santa Monica Pier', ['seligman', 'kingman', 'smpier'].filter((id) => visited.includes(id)).length, 3),
-    a('big-and-small', 'Низко и высоко', 'Badwater Basin и Tenaya Lake', ['badwater', 'tenaya'].filter((id) => visited.includes(id)).length, 2),
+    ...(current.builtin ? [
+      a('route-66', 'Route 66', 'Seligman, Kingman и Santa Monica Pier', ['seligman', 'kingman', 'smpier'].filter((id) => visited.includes(id)).length, 3),
+      a('big-and-small', 'Низко и высоко', 'Badwater Basin и Tenaya Lake', ['badwater', 'tenaya'].filter((id) => visited.includes(id)).length, 2),
+    ] : []),
     a('storyteller', 'Storyteller', 'Пять записей в дневнике', journalCount, 5),
-    a('collector', 'Collector', '25 уникальных мест', s.locations, 25),
-    a('city-hopper', 'City Hopper', 'Восемь городов', s.cities.length, 8),
+    ...(totalStops >= 8 ? [a('collector', 'Collector', `${Math.min(25, totalStops)} уникальных мест`, s.locations, Math.min(25, totalStops))] : []),
+    ...(cityStops >= 3 ? [a('city-hopper', 'City Hopper', `Городов: ${Math.min(8, cityStops)}`, s.cities.length, Math.min(8, cityStops))] : []),
   ];
 }

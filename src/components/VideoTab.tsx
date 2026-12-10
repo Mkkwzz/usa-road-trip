@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useJournal } from '../journal';
+import { current } from '../trip/current';
 import { useGroup } from '../group/store';
 import { groupConfigured } from '../group/config';
 import { createPlan, drawFrame, drawStoryCard, H, loadBitmap, loadFonts, W, type Plan, type Scene } from '../video/compose';
@@ -39,7 +40,7 @@ export function VideoTab() {
   const [source, setSource] = useState<Source>('plan');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [seconds, setSeconds] = useState(2.8);
-  const [title, setTitle] = useState('West Coast Road Trip 2027');
+  const [title, setTitle] = useState(current.name);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [ratio, setRatio] = useState<number | null>(null);
